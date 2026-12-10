@@ -30,7 +30,9 @@ fs.writeFileSync(
   JSON.stringify({
     component: true,
     usingComponents: Object.fromEntries(
-      Object.keys(variants).map(name => ['smart-' + name, '/' + name + '/index'])
+      [...Object.keys(variants), 'row', 'col', 'grid', 'grid-item'].map(name => [
+        'smart-' + name, '/' + name + '/index',
+      ])
     ),
   })
 );
@@ -43,7 +45,11 @@ fs.writeFileSync(
   Object.entries(variants)
     .map(([name, attrs]) => `<smart-${name} wx:if="{{kind === '${name}'}}" id="target" ${attrs}/>`)
     .join('') +
-    `<smart-stepper wx:if="{{kind === 'slotted-stepper'}}" id="target"><view slot="plus">Custom</view></smart-stepper>`
+    `<smart-stepper wx:if="{{kind === 'slotted-stepper'}}" id="target"><view slot="plus">Custom</view></smart-stepper>` +
+    `<view wx:if="{{kind === 'columns'}}" id="target">
+      <smart-row><smart-col span="12">A</smart-col><smart-col span="12">B</smart-col></smart-row>
+      <smart-grid column-num="{{2}}"><smart-grid-item text="C"/><smart-grid-item text="D"/></smart-grid>
+    </view>`
 );
 const svgStub = simulate.load({ properties: { source: String }, template: '<view />' });
 const holder = simulate.load(path.join(holderDir, 'index'), 'smart-ui-test-holder', {
@@ -182,6 +188,20 @@ test('Image without tint displays original; SVG XML uses svg-render instead of m
   expect(svg.data.lynxImageSvg).toContain('fill="white"');
   expect(svg.querySelectorAll('.smart-image__tint-color').length).toBe(1);
 });
+test('Column and tile roots receive their width as direct children of the wrapping row', async () => {
+  const comp = mount('columns', {});
+  await simulate.sleep(30);
+  for (const [parentClass, children] of [
+    ['smart-row--smart-row', ['A', 'B']],
+    ['smart-grid--smart-grid', ['C', 'D']],
+  ]) {
+    const row = comp.dom.querySelector('.' + parentClass);
+    const items = Array.from(row.children).filter(node => getComputedStyle(node).display !== 'none');
+    expect(items.map(node => node.textContent.trim())).toEqual(children);
+    for (const item of items) expect(getComputedStyle(item).width).toBe('50%');
+  }
+});
+
 test('Stepper renders fallback icons only for unoccupied button slots', async () => {
   const comp = mount('stepper', { slots: [] });
   await simulate.sleep(10);
