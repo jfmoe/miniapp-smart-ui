@@ -154,6 +154,7 @@ test('circle handles 0/100%, angle/angle2 and SVG gradients with round caps', ()
     round: true,
     angleOffset: -1,
   };
+  assert.match(decode(model.circleSvg(data)), /fill="none"/);
   assert.equal((decode(model.circleSvg(data)).match(/<path/g) || []).length, 1);
   assert.equal(
     (decode(model.circleSvg({ ...data, percent: 100 })).match(/<path/g) || []).length,

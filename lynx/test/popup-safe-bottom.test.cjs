@@ -51,6 +51,7 @@ function create(info, props = {}) {
     'lynx-runtime/adapters.ts',
     {
       './model': model,
+      './tracks': {},
       './normal-slider': normal,
       './icons': { icons: {} },
       './palette': { themeVars: () => ({}), paletteConsumer() {}, configProvider() {} },

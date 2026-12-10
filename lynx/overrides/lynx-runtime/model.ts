@@ -313,7 +313,7 @@ export function circleSvg(data: any) {
   return svgUri(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${width}" viewBox="0 0 ${width} ${width}">${defs}<path d="${arc(
       1
-    )}${basic ? 'Z' : ''}" fill="${xml(data.maskColor || 'transparent')}" stroke="${xml(
+    )}${basic ? 'Z' : ''}" fill="${xml(!data.maskColor || data.maskColor === 'transparent' ? 'none' : data.maskColor)}" stroke="${xml(
       data.trackColor
     )}" stroke-width="${lineWidth}" stroke-linecap="${cap}"/>${
       percent > 0

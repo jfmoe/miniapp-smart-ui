@@ -456,7 +456,9 @@ async function prepare() {
   }
   // Decorate the unchanged logic only inside the isolated compilation tree.
   for (const name of [
+    'row',
     'col',
+    'grid',
     'grid-item',
     'picker-column',
     'picker',

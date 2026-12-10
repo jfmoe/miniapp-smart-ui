@@ -17,6 +17,7 @@ import {
 import { icons } from './icons';
 import { themeVars, paletteConsumer, configProvider } from './palette';
 import { normalSlider } from './normal-slider';
+import { measureTracks } from './tracks';
 import { getRect } from '../common/utils';
 
 declare const ty: any;
@@ -493,6 +494,8 @@ function popup(options: Options) {
 
 export function adapt<T>(name: string | undefined, options: T): T {
   const adapters: Record<string, (options: Options) => void> = {
+    row: options => measureTracks(options, '.smart-row'),
+    grid: options => measureTracks(options, '.smart-grid'),
     icon,
     image,
     calendar,

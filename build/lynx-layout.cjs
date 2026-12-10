@@ -18,6 +18,21 @@ module.exports = function applyLayout(change) {
   for (const [component, rules] of Object.entries(styles))
     change(component + '/index.less', source => source + '\n' + rules + '\n');
 
+  change('col/index.wxml', source =>
+    source.replace('rootStyle({ gutter })', 'rootStyle({ gutter, span, offset, lynxTrackWidth })')
+  );
+  change('col/index.wxs', source =>
+    source.replace('if (!data.gutter)', 'if (!data.gutter && !data.lynxTrackWidth)')
+      .replace("'padding-right':", "width: data.lynxTrackWidth && data.span ? addUnit(Math.floor(data.lynxTrackWidth * data.span / 24)) : null,\n    'margin-left': data.lynxTrackWidth && data.offset ? addUnit(Math.floor(data.lynxTrackWidth * data.offset / 24)) : null,\n    'padding-right':")
+  );
+  change('grid-item/index.wxml', source =>
+    source.replace('columnNum, index', 'columnNum, index, lynxTrackWidth')
+      .replace('size="{{ iconSize }}"', "size=\"{{ iconSize || 'var(--grid-item-icon-size,26px)' }}\"")
+  );
+  change('grid-item/index.wxs', source =>
+    source.replace("100 / data.columnNum + '%'", "data.lynxTrackWidth && data.columnNum ? addUnit(Math.floor(data.lynxTrackWidth / data.columnNum)) : 100 / data.columnNum + '%'")
+  );
+
   change('nav-bar/index.wxml', source =>
     source.replace(/>(\s*)({{ (?:title|leftText|rightText) }})(\s*)</g, (_, before, value, after) =>
       '>' + before + '<text text-maxline="1" class="smart-nav-bar__label">' + value + '</text>' + after + '<'
@@ -33,9 +48,12 @@ module.exports = function applyLayout(change) {
     source.replace('event.target.dataset.item', 'event.currentTarget.dataset.item')
   );
   change('stepper/index.wxml', source =>
-    source.replace(/<smart-icon name="{{ (Minus|Plus) }}"/g, (tag, icon) => {
+    '<wxs src="./icon.wxs" module="nativeIcon" />\n' + source.replace(/<smart-icon name="{{ (Minus|Plus) }}"/g, (tag, icon) => {
       const slot = icon.toLowerCase();
-      return tag + ` wx:if="{{ !lynxSlotNames || !smartLynxStyle.slot(lynxSlotNames, '${slot}', false) }}" size="var(--stepper-button-icon-font-size, 27px)"`;
+      const disabled = icon === 'Minus'
+        ? 'computed.checkMin({ min, currentValue, disabled, disableMinus })'
+        : 'computed.checkMax({ max, currentValue, disabled, disablePlus })';
+      return tag + ` color="{{ nativeIcon.color(theme, ${disabled}, ${icon === 'Plus'}) }}" wx:if="{{ !lynxSlotNames || !smartLynxStyle.slot(lynxSlotNames, '${slot}', false) }}" size="var(--stepper-button-icon-font-size, 27px)"`;
     })
   );
 };

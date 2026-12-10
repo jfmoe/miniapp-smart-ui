@@ -70,3 +70,22 @@ test('Circle scales the SVG to the final container including custom dimensions',
   const svg = DomUtils.findOne(node => node.name === 'svg-render', doc.children);
   assert.doesNotMatch(svg.attribs.style || '', /width|height/);
 });
+
+test('Row publishes the measured track width to current and newly linked children', async () => {
+  const { sourceModule } = require('./helpers.cjs');
+  let width = 345;
+  const { measureTracks } = sourceModule('lynx-runtime/tracks.ts', {
+    '../common/utils': { getRect: async () => ({ width }) },
+  });
+  const relation = { linked() {} };
+  const options = { relation: { relations: { col: relation } } };
+  measureTracks(options, '.smart-row');
+  const widths = [];
+  const child = { setData: patch => widths.push(patch.lynxTrackWidth) };
+  const row = { children: [child], ...options.methods };
+  await row.measureLynxTracks();
+  relation.linked.call(row, child);
+  width = 215;
+  await row.measureLynxTracks();
+  assert.deepEqual(widths, [345, 345, 215]);
+});

@@ -1242,7 +1242,9 @@
         "smart-icon": "../icon/index"
       },
       "risks": [],
-      "override": [],
+      "override": [
+        "overrides/stepper/icon.wxs"
+      ],
       "source": "packages/stepper",
       "target": "lynx/dist/stepper",
       "status": "IMPLEMENTED_RUNTIME_PENDING",

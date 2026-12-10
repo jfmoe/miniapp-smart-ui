@@ -27,6 +27,7 @@ function image(tintColor, providers = []) {
     'lynx-runtime/adapters.ts',
     {
       './model': model,
+      './tracks': {},
       './normal-slider': {},
       './icons': {},
       './palette': palette,
