@@ -228,6 +228,12 @@ function template(input, pseudoClasses) {
           node.name
         )
       ) {
+        for (const key of ['position', 'direction']) {
+          if (Object.prototype.hasOwnProperty.call(node.attribs, key)) {
+            node.attribs['lynx-' + key] = node.attribs[key];
+            delete node.attribs[key];
+          }
+        }
         node.attribs['lynx-has-default-slot'] = mask(
           `{{!!(${childrenPresent(original.filter(c => !c.attribs?.slot))})}}`
         );

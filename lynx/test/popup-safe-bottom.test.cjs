@@ -148,3 +148,11 @@ test('caller style keeps the final override and bottom anchor remains independen
   assert.match(css, /margin-bottom:50px/);
   assert.match(css, /bottom:16px;margin-bottom:0px$/);
 });
+
+test('nested native popup calls use a private attribute and keep the public value', () => {
+  const template = fs.readFileSync(path.join(__dirname, '../lib/action-sheet/index.wxml'), 'utf8');
+  const { parseDocument, DomUtils } = require('htmlparser2');
+  const popup = DomUtils.findOne(node => node.name === 'smart-popup', parseDocument(template, { xmlMode: true }).children);
+  assert.equal(popup.attribs['lynx-position'], 'bottom');
+  assert.equal(popup.attribs.position, undefined);
+});

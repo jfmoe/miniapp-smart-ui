@@ -509,6 +509,18 @@ export function adapt<T>(name: string | undefined, options: T): T {
   };
   const mutable = options as Options;
   if (name) adapters[name]?.(mutable);
+  for (const [key, alias] of [['position', 'lynxPosition'], ['direction', 'lynxDirection']]) {
+    if (!mutable.props || !(key in mutable.props)) continue;
+    const original = mutable.props[key];
+    const definition = typeof original === 'function' ? { type: original } : original;
+    mutable.props[alias] = {
+      type: definition.type,
+      value: definition.value,
+      observer(this: any, value: unknown) {
+        if (this.data[key] !== value) this.setData({ [key]: value });
+      },
+    };
+  }
   if (name && ['slider', 'normal-slider', 'picker-column', 'bottom-sheet'].includes(name))
     mutable.pageLifetimes = {
       ...(mutable.pageLifetimes || {}),
