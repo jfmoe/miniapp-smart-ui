@@ -711,6 +711,9 @@ async function prepare() {
         'safeAreaInsetBottomMin, safeAreaTabBar, lynxSafeBottomOffset'
       )
   );
+  change('stepper/index.wxml', s =>
+    s.replace('value="{{ currentValue }}"', 'value="{{ focus ? lynxEditingValue : currentValue }}"')
+  );
   change('image/index.wxml', s =>
     s
       .replace('wx:if="{{ !error }}"', 'wx:if="{{ !error && lynxBitmapSrc }}"')

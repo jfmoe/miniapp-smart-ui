@@ -134,11 +134,23 @@ function loading(options: Options) {
 }
 
 function stepper(options: Options) {
-  const input = options.methods.onInput;
+  const { onFocus, onInput, onChange } = options.methods;
+  options.methods.onFocus = function (this: any, event: any) {
+    // Keep the native editor in control of its text until it loses focus.
+    this.setData({ lynxEditingValue: this.data.currentValue });
+    return onFocus.call(this, event);
+  };
   options.methods.onInput = function (this: any, event: any) {
-    // Native value writes can echo earlier text after blur has rounded the edit.
-    if (!this.data.focus || event.detail?.value === String(this.data.currentValue)) return;
-    return input.call(this, event);
+    const value = event.detail?.value;
+    if (!this.data.focus || value === String(this.data.currentValue)) return;
+    onInput.call(this, event);
+    if (value && !this.data.asyncChange && this.format(value) !== value) {
+      this.setData({ lynxEditingValue: this.data.currentValue });
+    }
+  };
+  options.methods.onChange = function (this: any) {
+    onChange.call(this);
+    if (this.data.focus) this.setData({ lynxEditingValue: this.data.currentValue });
   };
 }
 

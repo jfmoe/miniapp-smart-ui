@@ -55,9 +55,10 @@ fs.writeFileSync(
     </view>`
 );
 const svgStub = simulate.load({ properties: { source: String }, template: '<view />' });
+const inputStub = simulate.load({ properties: { value: null }, template: '<view />' });
 const holder = simulate.load(path.join(holderDir, 'index'), 'smart-ui-test-holder', {
   rootPath: root,
-  usingComponents: { 'svg-render': svgStub },
+  usingComponents: { 'svg-render': svgStub, input: inputStub },
 });
 afterAll(() => fs.rmSync(holderDir, { recursive: true, force: true }));
 function mount(name, props) {
@@ -225,6 +226,23 @@ test('Stepper preserves numeric button changes across native input echoes', () =
   comp.setData({ focus: true });
   comp.instance.onInput({ detail: { value: '1.' } });
   expect(changes[2]).toBe('1.');
+});
+
+test('Stepper accepts consecutive native edits without writing each one back to the editor', async () => {
+  const comp = mount('stepper', {});
+  const changes = [];
+  comp.instance.$emit = (name, detail) => { if (name === 'change') changes.push(detail); };
+  comp.setData({ currentValue: 1, min: 1, max: 2, step: 0.5 });
+  comp.instance.onFocus({ detail: { value: '1' } });
+  for (const value of ['1.', '1.7']) {
+    comp.instance.onInput({ detail: { value } });
+    await simulate.sleep(0);
+    expect(String(comp.querySelector('.smart-stepper__input').data.value)).toBe('1');
+  }
+  comp.instance.onBlur({ detail: { value: '1.7' } });
+  await simulate.sleep(0);
+  expect(String(comp.querySelector('.smart-stepper__input').data.value)).toBe('1.5');
+  expect(changes).toEqual(['1.', '1.7', '1.5']);
 });
 
 test('Stepper keeps the rounded blur value when native input delivers an older edit', () => {
