@@ -133,6 +133,15 @@ function loading(options: Options) {
   theme(options, 'refreshLynxLoading');
 }
 
+function stepper(options: Options) {
+  const input = options.methods.onInput;
+  options.methods.onInput = function (this: any, event: any) {
+    // Native input can echo a value assigned by a step button as text.
+    if (event.detail?.value === String(this.data.currentValue)) return;
+    return input.call(this, event);
+  };
+}
+
 function picker(options: Options) {
   options.props.lynxDatetime = {
     type: Boolean,
@@ -508,6 +517,7 @@ export function adapt<T>(name: string | undefined, options: T): T {
     'normal-slider': normalSlider,
     'picker-column': pickerColumn,
     picker,
+    stepper,
     'bottom-sheet': bottomSheet,
     popup,
   };

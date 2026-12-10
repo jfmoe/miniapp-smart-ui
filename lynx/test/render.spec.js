@@ -202,6 +202,21 @@ test('Column and tile roots receive their width as direct children of the wrappi
   }
 });
 
+test('Stepper preserves numeric button changes across native input echoes', () => {
+  const comp = mount('stepper', {});
+  const changes = [];
+  comp.instance.$emit = (name, detail) => { if (name === 'change') changes.push(detail); };
+  comp.setData({ currentValue: 1, min: 1, max: 2, step: 0.5 });
+  comp.instance.type = 'plus';
+  for (const value of ['1.5', '2']) {
+    comp.instance.onChange();
+    comp.instance.onInput({ detail: { value } });
+  }
+  expect(changes).toEqual([1.5, 2]);
+  comp.instance.onInput({ detail: { value: '1.' } });
+  expect(changes[2]).toBe('1.');
+});
+
 test('Stepper renders fallback icons only for unoccupied button slots', async () => {
   const comp = mount('stepper', { slots: [] });
   await simulate.sleep(10);

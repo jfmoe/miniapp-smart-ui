@@ -461,6 +461,7 @@ async function prepare() {
     'grid',
     'grid-item',
     'picker-column',
+    'stepper',
     'picker',
     'slider',
     'normal-slider',
