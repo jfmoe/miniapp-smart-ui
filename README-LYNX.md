@@ -7,6 +7,21 @@
 本地分支：`codex/lynx-smart-ui`。基线为 `origin/main` 的
 `45e7e1e30529f79f86f4876f1af42523286c76a1`，原包版本 `2.13.7`。
 
+
+## 同行排列按钮和标签
+
+Lynx 没有 WebView 的 inline 流式布局。Button、Tag 等组件可以按内容收窄，同组组件需要并排时，请在业务页面用一层容器包住它们，并为容器设置以下样式：
+
+```css
+.actions {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+```
+
+其中 `flex-wrap: wrap` 用于空间不足时换行。只需单行时可以省略。
+
 ## 包和仓库的关系
 
 本仓库当前包名是 `@tuya/miniapp-smart-ui`，提供小程序组件；业务使用的
