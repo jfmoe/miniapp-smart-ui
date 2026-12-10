@@ -237,10 +237,11 @@ function template(input, pseudoClasses) {
         node.attribs['lynx-has-default-slot'] = mask(
           `{{!!(${childrenPresent(original.filter(c => !c.attribs?.slot))})}}`
         );
-        const slotNames = original.filter(c => c.attribs?.slot).map(c => c.attribs.slot);
-        node.attribs['lynx-slot-names'] = mask(
-          `{{[${slotNames.map(n => "'" + n + "'").join(',')}]}}`
-        );
+        const slotNames = original.filter(child => child.attribs?.slot).map(child => {
+          const name = expression(child.attribs.slot);
+          return child.name === 'slot' ? `(${childrenPresent([child])}) ? ${name} : ''` : name;
+        });
+        node.attribs['lynx-slot-names'] = mask(`{{[${slotNames.join(',')}]}}`);
         if (list) {
           node.attribs['lynx-index'] = mask(`{{${index}}}`);
           node.attribs['lynx-count'] = mask(`{{smartLynxStyle.length(${expression(list)})}}`);

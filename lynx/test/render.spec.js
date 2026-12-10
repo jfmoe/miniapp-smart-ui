@@ -16,7 +16,7 @@ const variants = {
   field:
     'value="{{props.value}}" maxlength="{{props.maxlength}}" type="{{props.type}}" hidden-label="{{true}}" extra-event-params="{{true}}"',
   calendar:
-    'min-date="{{props.minDate}}" max-date="{{props.maxDate}}" default-date="{{props.defaultDate}}" show-title="{{false}}"',
+    'min-date="{{props.minDate}}" max-date="{{props.maxDate}}" default-date="{{props.defaultDate}}" show-title="{{props.showTitle}}" poppable="{{props.poppable}}" show="{{props.show}}" title="{{props.title}}" show-confirm="{{true}}" confirm-text="Confirm date" lynx-slot-names="{{props.slotNames}}"',
   'index-bar': 'index-list="{{props.indexList}}"',
   stepper: 'lynx-slot-names="{{props.slots}}"',
   circle: 'percent="{{props.percent}}" size="{{props.size}}"',
@@ -45,6 +45,9 @@ fs.writeFileSync(
   Object.entries(variants)
     .map(([name, attrs]) => `<smart-${name} wx:if="{{kind === '${name}'}}" id="target" ${attrs}/>`)
     .join('') +
+    `<smart-calendar wx:if="{{kind === 'slotted-calendar'}}" id="target" show-title="{{true}}" title="Default title" lynx-slot-names="{{['title']}}" min-date="{{props.date}}" max-date="{{props.date}}">
+      <text slot="title">Custom title</text>
+    </smart-calendar>` +
     `<smart-stepper wx:if="{{kind === 'slotted-stepper'}}" id="target"><view slot="plus">Custom</view></smart-stepper>` +
     `<view wx:if="{{kind === 'columns'}}" id="target">
       <smart-row><smart-col span="12">A</smart-col><smart-col span="12">B</smart-col></smart-row>
@@ -275,6 +278,34 @@ test('Circle changes are reflected by SVG without creating an RJS canvas', async
   expect(comp.data.lynxCircleSrc).not.toBe(original);
   expect(comp.querySelectorAll('canvas').length).toBe(0);
 });
+test('poppable Calendar exposes its title and confirms from the visible header', async () => {
+  const date = new Date(2024, 1, 28).getTime();
+  const comp = mount('calendar', {
+    minDate: date, maxDate: date, defaultDate: date, showTitle: true,
+    poppable: true, show: true, title: 'Test calendar', slotNames: [],
+  });
+  await simulate.sleep(50);
+  const save = comp.dom.querySelector('.header--smart-calendar__header-title-save');
+  const title = save.parentElement;
+  expect(title.textContent).toContain('Test calendar');
+  expect(getComputedStyle(title).display).not.toBe('none');
+  expect(save.textContent).toBe('Confirm date');
+  const emit = jest.spyOn(comp.instance, '$emit');
+  const touch = { pageX: 1, pageY: 1 };
+  save.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [touch] }));
+  save.dispatchEvent(new TouchEvent('touchend', { bubbles: true, changedTouches: [touch] }));
+  await simulate.sleep(30);
+  expect(emit.mock.calls.filter(([name]) => name === 'confirm')).toHaveLength(1);
+});
+
+test('Calendar keeps the supplied title slot in place of the default header', async () => {
+  const comp = mount('slotted-calendar', { date: new Date(2024, 1, 28).getTime() });
+  await simulate.sleep(30);
+  const rows = Array.from(comp.dom.querySelectorAll('.header--smart-calendar__header-title'));
+  expect(rows.filter(row => getComputedStyle(row).display !== 'none').map(row => row.textContent))
+    .toEqual(['Custom title']);
+});
+
 test('Calendar renders dates and month title, and refreshes both when changing month', async () => {
   const comp = mount('calendar', {
     minDate: new Date(2026, 9, 28).getTime(),
