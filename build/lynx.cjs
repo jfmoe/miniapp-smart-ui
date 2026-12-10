@@ -456,6 +456,8 @@ async function prepare() {
   }
   // Decorate the unchanged logic only inside the isolated compilation tree.
   for (const name of [
+    'col',
+    'grid-item',
     'picker-column',
     'picker',
     'slider',
@@ -489,6 +491,11 @@ async function prepare() {
   registration = registration.replace(
     'smartOptions: SmartComponentOptions<Data, Props, Methods>): void {',
     'smartOptions: SmartComponentOptions<Data, Props, Methods>, lynxKind?: string): void {\n  smartOptions = adapt(lynxKind, smartOptions);'
+  );
+  // The span or grid width belongs to the row's flex item, not an inner view.
+  registration = registration.replace(
+    '    multipleSlots: true,',
+    "    multipleSlots: true,\n    virtualHost: lynxKind === 'col' || lynxKind === 'grid-item',"
   );
   write(component, registration);
   const iconDir = path.dirname(require.resolve('@tuya-miniapp/icons/package.json'));
@@ -548,6 +555,7 @@ async function prepare() {
     const file = path.join(staged, rel);
     write(file, fn(fs.readFileSync(file, 'utf8')));
   };
+  require('./lynx-layout.cjs')(change);
   // Native slot projection must not split a Field's background and input into
   // separate layout hosts. Keep its children in one Field-owned Cell layout;
   // an empty optional Cell is used only for the unchanged trailing arrow.

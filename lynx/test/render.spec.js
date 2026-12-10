@@ -17,6 +17,8 @@ const variants = {
     'value="{{props.value}}" maxlength="{{props.maxlength}}" type="{{props.type}}" hidden-label="{{true}}" extra-event-params="{{true}}"',
   calendar:
     'min-date="{{props.minDate}}" max-date="{{props.maxDate}}" default-date="{{props.defaultDate}}" show-title="{{false}}"',
+  'index-bar': 'index-list="{{props.indexList}}"',
+  stepper: 'lynx-slot-names="{{props.slots}}"',
   circle: 'percent="{{props.percent}}" size="{{props.size}}"',
   popup: 'show="{{props.show}}" duration="{{props.duration}}"',
   toast: 'show="{{props.show}}" message="{{props.message}}"',
@@ -40,7 +42,8 @@ fs.writeFileSync(
   path.join(holderDir, 'index.wxml'),
   Object.entries(variants)
     .map(([name, attrs]) => `<smart-${name} wx:if="{{kind === '${name}'}}" id="target" ${attrs}/>`)
-    .join('')
+    .join('') +
+    `<smart-stepper wx:if="{{kind === 'slotted-stepper'}}" id="target"><view slot="plus">Custom</view></smart-stepper>`
 );
 const svgStub = simulate.load({ properties: { source: String }, template: '<view />' });
 const holder = simulate.load(path.join(holderDir, 'index'), 'smart-ui-test-holder', {
@@ -179,6 +182,49 @@ test('Image without tint displays original; SVG XML uses svg-render instead of m
   expect(svg.data.lynxImageSvg).toContain('fill="white"');
   expect(svg.querySelectorAll('.smart-image__tint-color').length).toBe(1);
 });
+test('Stepper renders fallback icons only for unoccupied button slots', async () => {
+  const comp = mount('stepper', { slots: [] });
+  await simulate.sleep(10);
+  expect(comp.dom.querySelectorAll('smart-icon svg-render')).toHaveLength(2);
+  comp.setData({ lynxSlotNames: ['plus'] });
+  await simulate.sleep(10);
+  expect(comp.dom.querySelectorAll('smart-icon svg-render')).toHaveLength(1);
+  expect(comp.dom.querySelector('[data-type="minus"] svg-render')).toBeTruthy();
+});
+
+test('Raw WXML Stepper slots replace the visible fallback without slot metadata', async () => {
+  const comp = mount('slotted-stepper', {});
+  await simulate.sleep(10);
+  const plus = comp.dom.querySelector('[data-type="plus"]');
+  expect(plus.textContent).toContain('Custom');
+  expect(getComputedStyle(plus.querySelector('smart-icon')).display).toBe('none');
+  const minus = comp.dom.querySelector('[data-type="minus"] smart-icon');
+  expect(getComputedStyle(minus).display).toBe('flex');
+});
+
+test('IndexBar uses the tapped row index when the event starts on its text', async () => {
+  const comp = mount('index-bar', { indexList: ['A', 'B'] });
+  comp.setData({ showSidebar: true });
+  await simulate.sleep(10);
+  const scroll = jest.spyOn(comp.instance, 'scrollToAnchor').mockImplementation(() => {});
+  const label = comp.querySelectorAll('.smart-lynx-text').find(node => node.dom.textContent === 'B');
+  label.dispatchEvent('tap', { bubbles: true });
+  await simulate.sleep(10);
+  expect(scroll).toHaveBeenCalledWith('B');
+});
+
+test('Circle resizes its SVG viewport with the component', async () => {
+  const comp = mount('circle', { percent: 25, size: '80px' });
+  await simulate.sleep(10);
+  expect(comp.data.lynxCircleSvg).toContain('viewBox="0 0 80 80"');
+  comp.setData({ size: '140px' });
+  await simulate.sleep(10);
+  expect(comp.data.lynxCircleSvg).toContain('width="140" height="140"');
+  comp.setData({ lynxCircleSvg: '' });
+  await simulate.sleep(10);
+  expect(comp.dom.querySelector('svg-render')).toBeNull();
+});
+
 test('Circle changes are reflected by SVG without creating an RJS canvas', async () => {
   const comp = mount('circle', { percent: 25, size: '100px' });
   await simulate.sleep(10);

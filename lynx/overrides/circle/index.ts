@@ -19,7 +19,7 @@ SmartComponent({
     round: { type: Boolean, value: true },
   },
   watch: {
-    'percent,mode,angleOffset,trackWidth,trackColor,fillColor,maskColor,fillColorStops,round'() {
+    'size,percent,mode,angleOffset,trackWidth,trackColor,fillColor,maskColor,fillColorStops,round'() {
       this.refresh();
     },
   },
