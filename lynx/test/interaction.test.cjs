@@ -147,6 +147,9 @@ test('picker preserves disabled options and change payload on drag and cancel', 
   assert.equal(comp.data.lynxDragging, false, "cancellation must leave no dragging state");
   assert.equal(comp.events.filter(e => e[0] === 'change').length, 0);
   comp.onLynxTap({ currentTarget: { dataset: { virtual: 1 } } });
+  assert.equal(comp.data.currentIndex, 0);
+  assert.equal(comp.events.filter(e => e[0] === 'change').length, 0);
+  comp.onLynxTap({ currentTarget: { dataset: { virtual: 2 } } });
   assert.equal(comp.data.currentIndex, 2);
   assert.equal(comp.events.find(e => e[0] === 'change')[1], 2);
 });

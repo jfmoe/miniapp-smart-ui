@@ -291,7 +291,8 @@ function pickerColumn(options: Options) {
   methods.onLynxTap = function (this: any, event: any) {
     if (this.data.disabled) return;
     const { virtual } = event.currentTarget.dataset;
-    this.settleLynx(Number(virtual));
+    const row = this.data.lynxRows.find((item: any) => item.virtual === Number(virtual));
+    if (row && !row.disabled) this.settleLynx(row.virtual);
   };
   observe(
     options,
