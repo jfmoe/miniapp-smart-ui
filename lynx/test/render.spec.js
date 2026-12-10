@@ -222,8 +222,21 @@ test('Stepper preserves numeric button changes across native input echoes', () =
     comp.instance.onInput({ detail: { value } });
   }
   expect(changes).toEqual([1.5, 2]);
+  comp.setData({ focus: true });
   comp.instance.onInput({ detail: { value: '1.' } });
   expect(changes[2]).toBe('1.');
+});
+
+test('Stepper keeps the rounded blur value when native input delivers an older edit', () => {
+  const comp = mount('stepper', {});
+  const changes = [];
+  comp.instance.$emit = (name, detail) => { if (name === 'change') changes.push(detail); };
+  comp.setData({ min: 1, max: 2, step: 0.5, currentValue: 1.5, focus: true });
+  comp.instance.onInput({ detail: { value: '1.7' } });
+  comp.instance.onBlur({ detail: { value: '1.7' } });
+  comp.instance.onInput({ detail: { value: '1.7' } });
+  expect(changes).toEqual(['1.7', '1.5']);
+  expect(comp.data.currentValue).toBe('1.5');
 });
 
 test('Stepper renders fallback icons only for unoccupied button slots', async () => {

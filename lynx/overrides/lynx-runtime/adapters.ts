@@ -136,8 +136,8 @@ function loading(options: Options) {
 function stepper(options: Options) {
   const input = options.methods.onInput;
   options.methods.onInput = function (this: any, event: any) {
-    // Native input can echo a value assigned by a step button as text.
-    if (event.detail?.value === String(this.data.currentValue)) return;
+    // Native value writes can echo earlier text after blur has rounded the edit.
+    if (!this.data.focus || event.detail?.value === String(this.data.currentValue)) return;
     return input.call(this, event);
   };
 }
