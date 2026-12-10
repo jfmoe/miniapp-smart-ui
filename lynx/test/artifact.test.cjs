@@ -36,10 +36,10 @@ test('implicit template text drops formatting newlines without touching explicit
 
 test('Image emits native bitmap tint and reserves its full-size layer for SVG', () => {
   const wxml = fs.readFileSync(path.join(root, 'lynx/lib/image/index.wxml'), 'utf8');
-  assert.match(wxml, /<image\b[^>]*src="{{ src }}"[^>]*tint-color="{{ lynxImageTint }}"/);
+  assert.match(wxml, /<image\b[^>]*src="{{ lynxBitmapSrc }}"[^>]*tint-color="{{ lynxImageTint }}"/);
   assert.match(wxml, /mode="{{ computed.mode\(fit\) }}"/);
   assert.doesNotMatch(wxml, /lynxImageMask|maskStyle/);
-  assert.match(wxml, /visibility:[^;]*lynxImageSvg/);
+  assert.match(wxml, /<svg-render[^>]*bind:load="onLoad"[^>]*bind:error="onError"/);
   const css = fs.readFileSync(path.join(root, 'lynx/lib/image/index.css'), 'utf8');
   const postcss = require('postcss');
   const declarations = selector => {

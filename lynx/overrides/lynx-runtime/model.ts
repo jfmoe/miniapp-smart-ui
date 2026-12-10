@@ -258,9 +258,9 @@ export function iconSource(name: string, color: string) {
 // Native tint applies to bitmaps. SVG XML keeps its separate rendering path;
 // remote/base64 SVG must not be passed to native bitmap tinting.
 export function imageVisual(src: string, tint: string) {
-  const svg = tint ? svgSource(src) : '';
+  const svg = svgSource(src);
   if (svg) {
-    return { svg: svgSource(iconSource(src, tint)), tint: '' };
+    return { svg: tint ? svgSource(iconSource(src, tint)) : svg, tint: '' };
   }
   if (!src || !tint || /^data:image\/svg\+xml/i.test(src) || /\.svg(?:[?#]|$)/i.test(src)) {
     // Remote/base64 SVG remains an ordinary Image. It needs SVG XML (or a

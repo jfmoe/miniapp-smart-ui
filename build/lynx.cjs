@@ -712,15 +712,13 @@ async function prepare() {
   );
   change('image/index.wxml', s =>
     s
-      .replace('src="{{ src }}"', 'src="{{ src }}" tint-color="{{ lynxImageTint }}"')
-      .replace(
-        "style=\"visibility:{{ tintColor ? 'hidden' : '' }};\"",
-        "style=\"visibility:{{ lynxImageSvg ? 'hidden' : '' }};\""
-      )
+      .replace('wx:if="{{ !error }}"', 'wx:if="{{ !error && lynxBitmapSrc }}"')
+      .replace('src="{{ src }}"', 'src="{{ lynxBitmapSrc }}" tint-color="{{ lynxImageTint }}"')
+      .replace("style=\"visibility:{{ tintColor ? 'hidden' : '' }};\"", '')
       .replace(/  <view\s+wx:if="{{ tintColor }}"[\s\S]*?<\/view>/, '')
       .replace(
         '  <view\n    wx:if="{{ loading && showLoading }}"',
-        '  <svg-render wx:if="{{lynxImageSvg && !error}}" source="{{lynxImageSvg}}" class="image-class smart-image__img smart-image__tint-color" />\n  <view\n    wx:if="{{ loading && showLoading }}"'
+        '  <svg-render wx:if="{{lynxImageSvg && !error}}" source="{{lynxImageSvg}}" bind:load="onLoad" bind:error="onError" class="image-class smart-image__img smart-image__tint-color" />\n  <view\n    wx:if="{{ loading && showLoading }}"'
       )
   );
   change('image/index.wxs', s =>

@@ -82,7 +82,7 @@ function image(options: Options) {
   options.methods.refreshLynxImage = function (this: any) {
     const tint = this.data.tintColor ? color(this, this.data.tintColor) : '';
     const visual = imageVisual(this.data.src, tint);
-    this.setData({ lynxImageTint: visual.tint, lynxImageSvg: visual.svg });
+    this.setData({ lynxBitmapSrc: visual.svg ? '' : this.data.src, lynxImageTint: visual.tint, lynxImageSvg: visual.svg });
   };
   observe(options, ['src', 'tintColor'], 'refreshLynxImage');
   theme(options, 'refreshLynxImage');

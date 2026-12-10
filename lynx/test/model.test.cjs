@@ -15,7 +15,7 @@ test('Image bitmap tint uses the native image attribute without a CSS URL mask',
 });
 test('Image never masks SVG; inline monochrome SVG changes paint and multicolor is preserved', () => {
   const mono = model.svgUri('<svg><path fill="#000" d="M0 0"/></svg>');
-  assert.equal(model.imageVisual(mono, '').svg, '');
+  assert.equal(model.imageVisual(mono, '').svg, decode(mono));
   const visual = model.imageVisual(mono, '#fff');
   assert.equal(visual.tint, '');
   assert.match(visual.svg, /fill="#fff"/);

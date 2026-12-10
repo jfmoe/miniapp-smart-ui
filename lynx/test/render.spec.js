@@ -187,6 +187,12 @@ test('Image without tint displays original; SVG XML uses svg-render instead of m
   expect(svg.data.lynxImageTint).toBe('');
   expect(svg.data.lynxImageSvg).toContain('fill="white"');
   expect(svg.querySelectorAll('.smart-image__tint-color').length).toBe(1);
+  expect(svg.dom.querySelector('wx-image.smart-image__img')).toBeNull();
+  const colors = '<svg><rect fill="blue"/><rect fill="red"/></svg>';
+  svg.setData({ src: 'data:image/svg+xml,' + encodeURIComponent(colors), tintColor: '' });
+  await simulate.sleep(10);
+  expect(svg.data.lynxImageSvg).toBe(colors);
+  expect(svg.dom.querySelector('wx-image.smart-image__img')).toBeNull();
 });
 test('Column and tile roots receive their width as direct children of the wrapping row', async () => {
   const comp = mount('columns', {});
